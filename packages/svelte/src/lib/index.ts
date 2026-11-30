@@ -20,6 +20,7 @@ export { indicator, type IndicatorOptions } from "./indicator.js";
 export { springSmall, springXSmall, createSpringEasing } from "./springs.js";
 export {
 	fadeScale,
+	fold,
 	modalIn,
 	floatingIn,
 	FLOATING_OUT,

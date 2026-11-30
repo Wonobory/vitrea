@@ -170,6 +170,17 @@ export const GROUPS: Group[] = [
 			},
 		],
 	},
+	{
+		name: "Motion",
+		docs: [
+			{
+				slug: "fold",
+				name: "Fold",
+				description:
+					"Transition for content a toggle reveals: it unfolds, fades in and grows slightly from the top, all at once.",
+			},
+		],
+	},
 ];
 
 export const DOCS: Doc[] = GROUPS.flatMap((g) => g.docs);

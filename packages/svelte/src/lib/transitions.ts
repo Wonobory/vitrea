@@ -59,11 +59,13 @@ export const FLOATING_OUT = 120;
 
 export const reducedMotion = new MediaQuery("prefers-reduced-motion: reduce");
 
+/** Unfolds height while fading in and growing slightly from the top: for content a toggle reveals (`transition:fold`). */
 export const fold = (node: Element): TransitionConfig => {
-	const s = slide(node, { duration: 320, easing: cubicOut });
+	const s = slide(node, { duration: reducedMotion.current ? 0 : 320, easing: cubicOut });
 	return {
 		...s,
-		css: (t, u) => `${s.css?.(t, u) ?? ""}opacity:${t};scale:${0.98 + 0.02 * t};`,
+		css: (t, u) =>
+			`${s.css?.(t, u) ?? ""};opacity:${t};scale:${0.96 + 0.04 * t};transform-origin:top;`,
 	};
 };
 
