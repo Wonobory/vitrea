@@ -33,6 +33,17 @@ export const press = (node: HTMLElement, enabled = true) => {
 			node.style.scale = v === 1 ? "" : String(v);
 		}
 	);
+	// Floating panels (menus, popovers, tooltips) anchor to this rect: report it
+	// without the press scale, or the panel jumps as the button scales. Scale is
+	// around the centre (default transform-origin).
+	const rect = node.getBoundingClientRect.bind(node);
+	node.getBoundingClientRect = () => {
+		const r = rect();
+		if (scale === 1) return r;
+		const w = r.width / scale;
+		const h = r.height / scale;
+		return new DOMRect(r.x + (r.width - w) / 2, r.y + (r.height - h) / 2, w, h);
+	};
 	const showTo = tween(
 		() => show,
 		(v) => {
@@ -104,6 +115,7 @@ export const press = (node: HTMLElement, enabled = true) => {
 		destroy() {
 			scaleTo.cancel();
 			showTo.cancel();
+			delete (node as { getBoundingClientRect?: unknown }).getBoundingClientRect;
 			for (const [n, f] of events) node.removeEventListener(n, f as EventListener);
 		},
 	};
