@@ -62,6 +62,7 @@ export const indicator = (list: HTMLElement, options: IndicatorOptions = {}) => 
 		requestAnimationFrame(() => (ind.style.transition = "opacity 150ms"));
 	};
 
+	let moving = false;
 	const place = (animate: boolean) => {
 		const el = list.querySelector<HTMLElement>(active);
 		if (el && el !== ind && el.getClientRects().length === 0) return hideNow();
@@ -77,15 +78,21 @@ export const indicator = (list: HTMLElement, options: IndicatorOptions = {}) => 
 		const hidden = ind.style.opacity === "0";
 		ind.style.opacity = "1";
 		cancelAnimationFrame(raf);
-		if (!animate || first || hidden || reducedMotion.current) {
+		// A resize mid-slide (the list reflows when the page behind the active
+		// link changes) retargets the slide instead of snapping to the end.
+		if ((!animate && !moving) || first || hidden || reducedMotion.current) {
 			first = false;
+			moving = false;
 			box = target;
 			return paint(box);
 		}
 		const from = box;
 		const t0 = performance.now();
 		const step = (t: number) => {
-			const k = Math.min(1, (t - t0) / (curve === "smooth" ? 300 : 350));
+			// rAF passes the frame's start time, which can precede t0 when place()
+			// runs late in a busy frame (a page loading): k < 0 sent the easing
+			// backwards and the indicator flew the wrong way first.
+			const k = Math.min(1, Math.max(0, (t - t0) / (curve === "smooth" ? 300 : 350)));
 			const e = curve === "smooth" ? quintOut(k) : springSmall(k);
 			box = {
 				x: from.x + (target.x - from.x) * e,
@@ -94,8 +101,10 @@ export const indicator = (list: HTMLElement, options: IndicatorOptions = {}) => 
 				h: from.h + (target.h - from.h) * e,
 			};
 			paint(box);
-			if (k < 1) raf = requestAnimationFrame(step);
+			moving = k < 1;
+			if (moving) raf = requestAnimationFrame(step);
 		};
+		moving = true;
 		raf = requestAnimationFrame(step);
 	};
 
