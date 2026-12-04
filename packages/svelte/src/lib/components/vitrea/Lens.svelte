@@ -59,7 +59,6 @@
 		void dark;
 		detected = backdropOf(host?.parentElement ?? null);
 	});
-	const px = $derived(webkit ? 1 / window.devicePixelRatio : 1);
 
 	const map = $derived(
 		glassMapCached(shape.w, shape.h, shape.radius, dark ? glass.dark : glass.light)
@@ -120,7 +119,7 @@
 			<feDisplacementMap
 				in="SourceGraphic"
 				in2="map"
-				scale={scale * px * (1 + c * chroma)}
+				scale={scale * (1 + c * chroma)}
 				xChannelSelector="R"
 				yChannelSelector="G"
 			/>
@@ -137,6 +136,9 @@
 		{/if}
 	</filter>
 </svg>
+<!-- WebKit: on its own layer. Inside a layer (a transformed drawer, a scrolling
+     panel) Safari on iOS drew the map stretched and cut a band out of the text;
+     on its own layer it is right everywhere, and displaces in CSS px like Chrome. -->
 <div
 	class="pointer-events-none absolute overflow-hidden"
 	style:left="{x - boxW / 2}px"
@@ -146,6 +148,7 @@
 	bind:this={host}
 	style:background={background ?? detected}
 	style:filter="url(#{id})"
+	style:will-change={webkit ? "transform" : undefined}
 	style:clip-path="inset({hy}px {hx}px round {radius}px)"
 	aria-hidden="true"
 >
