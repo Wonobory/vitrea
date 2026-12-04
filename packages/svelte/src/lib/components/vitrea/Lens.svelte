@@ -149,13 +149,17 @@
 	style:clip-path="inset({hy}px {hx}px round {radius}px)"
 	aria-hidden="true"
 >
+	<!-- Padded by a box on every side so the copy always covers the lens: where
+	     it didn't (first and last option of a track), WebKit placed the map
+	     against another box and cut a band out of the text. -->
 	<div
-		class="absolute"
-		style:left="{boxW / 2 - x}px"
-		style:top="{boxH / 2 - y}px"
+		class="absolute box-content"
+		style:left="{boxW / 2 - x - boxW}px"
+		style:top="{boxH / 2 - y - boxH}px"
 		style:width="{width}px"
 		style:height="{height}px"
+		style:padding="{boxH}px {boxW}px"
 	>
-		{@render children()}
+		<div class="relative size-full">{@render children()}</div>
 	</div>
 </div>
